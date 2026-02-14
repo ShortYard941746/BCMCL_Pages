@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>反馈中心 | BlueCreeper Minecraft Launcher</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" href="toastify.css">
+    
+    <!-- 自定义样式 -->
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glow-button {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .glow-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .notification {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 反馈表单样式 */
+        .feedback-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .form-control {
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .required {
+            color: #ff4757;
+        }
+
+        .char-count {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .char-count.warning {
+            color: #ff9500;
+        }
+
+        .char-count.danger {
+            color: #ff4757;
+            font-weight: bold;
+        }
+
+        /* 加载动画 */
+        .loading {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .glass-card {
+                margin: 10px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        /* 夜间模式支持 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            }
+            
+            .glass-card {
+                background: rgba(30, 41, 59, 0.7);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            .feedback-header {
+                background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            }
+            
+            .input-field {
+                background: rgba(255, 255, 255, 0.1);
+                color: #e2e8f0;
+            }
+            
+            .input-field:focus {
+                background: rgba(255, 255, 255, 0.15);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+    <!-- 导航栏 -->
+    <nav class="glass-card mx-4 md:mx-8 lg:mx-16 mt-4 p-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                    <img src="BCMCL.png" alt="BCMCL 图标" class="w-6 h-6">
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold gradient-text">BCMCL 反馈中心</h1>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">您的意见对我们很重要</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="index.html" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-home mr-1"></i>
+                    <span class="hidden md:inline">首页</span>
+                </a>
+                <a href="docs.html" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-book mr-1"></i>
+                    <span class="hidden md:inline">文档</span>
+                </a>
+                <a href="support.html" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-heart mr-1"></i>
+                    <span class="hidden md:inline">支持</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- 反馈卡片 -->
+        <div class="glass-card overflow-hidden">
+            <!-- 头部 -->
+            <div class="feedback-header p-8 md:p-12 text-center text-white">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4 flex items-center justify-center gap-3">
+                    <i class="fas fa-comment-dots floating"></i>
+                    用户反馈表单
+                </h1>
+                <p class="text-lg opacity-90 max-w-2xl mx-auto">
+                    您的意见对 BCMCL 的完善非常重要！请告诉我们您遇到的问题或建议
+                </p>
+            </div>
+
+            <!-- 表单区域 -->
+            <div class="p-6 md:p-8">
+                <!-- 加载动画 -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                </div>
+
+                <form id="feedbackForm">
+                    <!-- 用户名 -->
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
+                            <i class="fas fa-user mr-2 text-blue-500"></i>
+                            用户名 <span class="required ml-1">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            class="w-full px-4 py-3 input-field rounded-xl form-control"
+                            placeholder="请输入您的用户名（1-50个字符）"
+                            autocomplete="username"
+                            required
+                            minlength="1"
+                            maxlength="50"
+                        >
+                        <div class="flex justify-between mt-2">
+                            <div class="text-sm text-red-600 hidden" id="usernameError"></div>
+                            <div class="char-count" id="usernameCount">0/50</div>
+                        </div>
+                    </div>
+
+                    <!-- 邮箱 -->
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
+                            <i class="fas fa-envelope mr-2 text-green-500"></i>
+                            邮箱 <span class="required ml-1">*</span>
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="w-full px-4 py-3 input-field rounded-xl form-control"
+                            placeholder="请输入您的邮箱（例如：username@example.com）"
+                            autocomplete="email"
+                            required
+                        >
+                        <div class="text-sm text-red-600 mt-2 hidden" id="emailError"></div>
+                    </div>
+
+                    <!-- 反馈类型 -->
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
+                            <i class="fas fa-tag mr-2 text-purple-500"></i>
+                            反馈类型 <span class="required ml-1">*</span>
+                        </label>
+                        <select 
+                            id="feedbackType" 
+                            class="w-full px-4 py-3 input-field rounded-xl form-control"
+                            required
+                        >
+                            <option value="" disabled selected>请选择反馈类型</option>
+                            <option value="suggestion">建议</option>
+                            <option value="bug">问题/缺陷</option>
+                            <option value="feature">功能需求</option>
+                            <option value="performance">性能问题</option>
+                            <option value="ui">界面/用户体验</option>
+                            <option value="other">其他</option>
+                        </select>
+                        <div class="text-sm text-red-600 mt-2 hidden" id="feedbackTypeError"></div>
+                    </div>
+
+                    <!-- 反馈内容 -->
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center">
+                            <i class="fas fa-edit mr-2 text-red-500"></i>
+                            反馈内容 <span class="required ml-1">*</span>
+                        </label>
+                        <textarea 
+                            id="feedback" 
+                            class="w-full px-4 py-3 input-field rounded-xl form-control min-h-[200px]"
+                            placeholder="请详细描述您遇到的问题或提出的建议（最少1字）"
+                            autocomplete="off"
+                            required
+                            minlength="1"
+                            maxlength="1000"
+                        ></textarea>
+                        <div class="flex justify-between mt-2">
+                            <div class="text-sm text-red-600 hidden" id="feedbackError"></div>
+                            <div class="char-count" id="feedbackCount">0/1000</div>
+                        </div>
+                    </div>
+
+                    <!-- 按钮组 -->
+                    <div class="button-group flex flex-col md:flex-row gap-4 mt-8">
+                        <button type="submit" class="glow-button text-white py-3 rounded-xl text-lg font-semibold flex-1 flex items-center justify-center">
+                            <i class="fas fa-paper-plane mr-2 floating"></i>
+                            提交反馈
+                        </button>
+                        <button type="button" id="resetBtn" class="bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-xl text-lg font-semibold flex-1 flex items-center justify-center transition-colors">
+                            <i class="fas fa-redo mr-2"></i>
+                            重置表单
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 提示信息 -->
+                <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-3"></i>
+                            <p class="text-gray-600 dark:text-gray-400">作者将在看到您的反馈后立即处理，若您的建议有一定程度的帮助，作者将通过您提供的邮件地址发送给您一封感谢信</p>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-lock text-green-500 mt-1 mr-3"></i>
+                            <p class="text-gray-600 dark:text-gray-400">您的个人信息将受到严格保护，仅用于处理反馈用途</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-12 py-8 bg-gray-800/50 backdrop-blur-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <img src="BCMCL.png" alt="BCMCL 图标" class="w-6 h-6">
+                        <h4 class="text-md font-bold text-white">BlueCreeper Minecraft Launcher</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">倾听用户声音 · 持续改进产品</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="https://github.com/ShortYard941746/MFSDT-Update" target="_blank" 
+                       class="text-gray-400 hover:text-white transition-colors" title="GitHub">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="docs.html" class="text-gray-400 hover:text-white transition-colors" title="文档">
+                        <i class="fas fa-book text-xl"></i>
+                    </a>
+                    <a href="support.html" class="text-gray-400 hover:text-white transition-colors" title="支持">
+                        <i class="fas fa-heart text-xl"></i>
+                    </a>
+                    <a href="feedback.html" class="text-gray-400 hover:text-white transition-colors" title="反馈">
+                        <i class="fas fa-comment-dots text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="pt-6 border-t border-gray-700">
+                <p class="text-center text-gray-400 text-sm">
+                    © 2026 ShortYard941746 Technologies. All Rights Reserved.
+                    <span class="block mt-1">网页版权归ShortYard941746所有</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toastify JS -->
+    <script src="toastify.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取所有需要的DOM元素
+            const form = document.getElementById('feedbackForm');
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            const feedbackTypeInput = document.getElementById('feedbackType');
+            const feedbackInput = document.getElementById('feedback');
+            const usernameCount = document.getElementById('usernameCount');
+            const feedbackCount = document.getElementById('feedbackCount');
+            const resetBtn = document.getElementById('resetBtn');
+            const loading = document.getElementById('loading');
+
+            // 错误消息元素
+            const usernameError = document.getElementById('usernameError');
+            const emailError = document.getElementById('emailError');
+            const feedbackTypeError = document.getElementById('feedbackTypeError');
+            const feedbackError = document.getElementById('feedbackError');
+
+            // 邮箱验证正则表达式
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            // 反馈类型显示文本映射
+            const feedbackTypeLabels = {
+                'suggestion': '建议',
+                'bug': '问题/缺陷',
+                'feature': '功能需求',
+                'performance': '性能问题',
+                'ui': '界面/用户体验',
+                'other': '其他'
+            };
+
+            // 1. 实时字符计数
+            function updateCharCount() {
+                const usernameLength = usernameInput.value.length;
+                const feedbackLength = feedbackInput.value.length;
+                
+                usernameCount.textContent = `${usernameLength}/50`;
+                feedbackCount.textContent = `${feedbackLength}/1000`;
+                
+                // 更新样式
+                if (feedbackLength > 900) {
+                    feedbackCount.className = 'char-count danger';
+                } else if (feedbackLength > 800) {
+                    feedbackCount.className = 'char-count warning';
+                } else {
+                    feedbackCount.className = 'char-count';
+                }
+                
+                if (usernameLength > 45) {
+                    usernameCount.className = 'char-count danger';
+                } else if (usernameLength > 40) {
+                    usernameCount.className = 'char-count warning';
+                } else {
+                    usernameCount.className = 'char-count';
+                }
+            }
+
+            // 2. 表单验证函数
+            function validateForm() {
+                let isValid = true;
+                
+                // 验证用户名
+                const username = usernameInput.value.trim();
+                if (username.length < 1) {
+                    showError(usernameInput, usernameError, '用户名不能为空');
+                    isValid = false;
+                } else if (username.length > 50) {
+                    showError(usernameInput, usernameError, '用户名不能超过50个字符');
+                    isValid = false;
+                } else {
+                    clearError(usernameInput, usernameError);
+                }
+                
+                // 验证邮箱
+                const email = emailInput.value.trim();
+                if (!email) {
+                    showError(emailInput, emailError, '邮箱不能为空');
+                    isValid = false;
+                } else if (!emailRegex.test(email)) {
+                    showError(emailInput, emailError, '请输入有效的邮箱地址');
+                    isValid = false;
+                } else {
+                    clearError(emailInput, emailError);
+                }
+                
+                // 验证反馈类型
+                const feedbackType = feedbackTypeInput.value;
+                if (!feedbackType) {
+                    showError(feedbackTypeInput, feedbackTypeError, '请选择反馈类型');
+                    isValid = false;
+                } else {
+                    clearError(feedbackTypeInput, feedbackTypeError);
+                }
+                
+                // 验证反馈内容
+                const feedback = feedbackInput.value.trim();
+                if (feedback.length < 1) {
+                    showError(feedbackInput, feedbackError, '反馈内容至少需要1个字符');
+                    isValid = false;
+                } else if (feedback.length > 1000) {
+                    showError(feedbackInput, feedbackError, '反馈内容不能超过1000个字符');
+                    isValid = false;
+                } else {
+                    clearError(feedbackInput, feedbackError);
+                }
+                
+                return isValid;
+            }
+            
+            function showError(input, errorElement, message) {
+                input.classList.add('border-red-500');
+                errorElement.textContent = message;
+                errorElement.classList.remove('hidden');
+            }
+            
+            function clearError(input, errorElement) {
+                input.classList.remove('border-red-500');
+                errorElement.classList.add('hidden');
+            }
+
+            // 3. 实时验证和字符计数
+            usernameInput.addEventListener('input', function() {
+                updateCharCount();
+                const username = this.value.trim();
+                if (username.length > 50) {
+                    showError(this, usernameError, '用户名不能超过50个字符');
+                } else if (username.length === 0) {
+                    showError(this, usernameError, '用户名不能为空');
+                } else {
+                    clearError(this, usernameError);
+                }
+            });
+            
+            emailInput.addEventListener('input', function() {
+                const email = this.value.trim();
+                if (!emailRegex.test(email) && email.length > 0) {
+                    showError(this, emailError, '请输入有效的邮箱地址');
+                } else {
+                    clearError(this, emailError);
+                }
+            });
+            
+            feedbackTypeInput.addEventListener('change', function() {
+                const feedbackType = this.value;
+                if (!feedbackType) {
+                    showError(this, feedbackTypeError, '请选择反馈类型');
+                } else {
+                    clearError(this, feedbackTypeError);
+                }
+            });
+            
+            feedbackInput.addEventListener('input', function() {
+                updateCharCount();
+                const feedback = this.value.trim();
+                if (feedback.length < 1 && feedback.length > 0) {
+                    showError(this, feedbackError, '反馈内容至少需要1个字符');
+                } else if (feedback.length > 1000) {
+                    showError(this, feedbackError, '反馈内容不能超过1000个字符');
+                } else {
+                    clearError(this, feedbackError);
+                }
+            });
+
+            // 4. 初始化计数
+            updateCharCount();
+
+            // 5. 重置按钮功能
+            resetBtn.addEventListener('click', function() {
+                showToastWithButtons(
+                    '确认重置表单',
+                    '这将清除所有已填写的内容，确定要重置吗？',
+                    'warning',
+                    '确认重置',
+                    '取消',
+                    function() {
+                        // 确认重置
+                        form.reset();
+                        updateCharCount();
+                        clearAllErrors();
+                        
+                        // 显示成功提示
+                        Toastify({
+                            text: "✅ 表单已成功重置",
+                            duration: 2000,
+                            gravity: "top",
+                            position: "center",
+                            className: "info",
+                            stopOnFocus: true
+                        }).showToast();
+                    },
+                    function() {
+                        // 取消重置
+                        Toastify({
+                            text: "操作已取消",
+                            duration: 1500,
+                            gravity: "top",
+                            position: "center",
+                            className: "info",
+                            stopOnFocus: true
+                        }).showToast();
+                    }
+                );
+            });
+
+            function clearAllErrors() {
+                clearError(usernameInput, usernameError);
+                clearError(emailInput, emailError);
+                clearError(feedbackTypeInput, feedbackTypeError);
+                clearError(feedbackInput, feedbackError);
+            }
+
+            // 6. 表单提交
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // 验证表单
+                if (!validateForm()) {
+                    Toastify({
+                        text: "❌ 表单验证失败，请检查并修正表单中的错误",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "center",
+                        className: "error",
+                        stopOnFocus: true
+                    }).showToast();
+                    return;
+                }
+                
+                // 获取反馈类型显示文本
+                const selectedType = feedbackTypeInput.value;
+                const typeLabel = feedbackTypeLabels[selectedType] || selectedType;
+                
+                // 显示确认弹窗
+                showToastWithButtons(
+                    '确认提交反馈',
+                    `确定要提交反馈吗？<br><br>
+                    <strong>用户名：</strong>${usernameInput.value}<br>
+                    <strong>邮箱：</strong>${emailInput.value}<br>
+                    <strong>反馈类型：</strong>${typeLabel}`,
+                    'info',
+                    '确认提交',
+                    '取消',
+                    async function() {
+                        // 确认提交
+                        try {
+                            loading.style.display = 'flex';
+                            
+                            // 准备反馈数据
+                            const feedbackData = {
+                                username: usernameInput.value.trim(),
+                                email: emailInput.value.trim(),
+                                feedbackType: selectedType,
+                                feedbackTypeLabel: typeLabel,
+                                feedback: feedbackInput.value.trim(),
+                                timestamp: new Date().toLocaleString('zh-CN')
+                            };
+                            
+                            // 保存到文件
+                            await saveFeedbackToFile(feedbackData);
+                            
+                            // 重置表单
+                            form.reset();
+                            updateCharCount();
+                            clearAllErrors();
+                            
+                            // 显示成功提示
+                            Toastify({
+                                text: "✅ 反馈已成功提交！感谢您的宝贵意见。",
+                                duration: 4000,
+                                gravity: "top",
+                                position: "center",
+                                className: "success",
+                                stopOnFocus: true
+                            }).showToast();
+                            
+                        } catch (error) {
+                            Toastify({
+                                text: `❌ 提交失败：${error.message}`,
+                                duration: 3000,
+                                gravity: "top",
+                                position: "center",
+                                className: "error",
+                                stopOnFocus: true
+                            }).showToast();
+                        } finally {
+                            loading.style.display = 'none';
+                        }
+                    },
+                    function() {
+                        // 取消提交
+                        Toastify({
+                            text: "提交已取消",
+                            duration: 1500,
+                            gravity: "top",
+                            position: "center",
+                            className: "info",
+                            stopOnFocus: true
+                        }).showToast();
+                    }
+                );
+            });
+
+            // 7. 保存反馈到文件
+            async function saveFeedbackToFile(feedbackData) {
+                return new Promise((resolve, reject) => {
+                    try {
+                        const content = `
+=======================================
+反馈ID: ${Date.now()}
+提交时间: ${feedbackData.timestamp}
+用户名: ${feedbackData.username}
+邮箱: ${feedbackData.email}
+反馈类型: ${feedbackData.feedbackTypeLabel}
+---------------------------------------
+反馈内容:
+${feedbackData.feedback}
+=======================================
+
+`;
+                        
+                        const blob = new Blob([content], { 
+                            type: 'text/plain;charset=utf-8' 
+                        });
+                        
+                        const link = document.createElement('a');
+                        link.href = URL.createObjectURL(blob);
+                        link.download = `feedback_${Date.now()}_${feedbackData.feedbackType}.txt`;
+                        
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        setTimeout(() => {
+                            URL.revokeObjectURL(link.href);
+                        }, 100);
+                        
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
+            }
+
+            // 显示带按钮的 Toast 弹窗函数
+            function showToastWithButtons(title, message, type, confirmText, cancelText, onConfirm, onCancel) {
+                // 创建 Toast 内容
+                const toastContent = document.createElement('div');
+                toastContent.className = 'p-4';
+                
+                toastContent.innerHTML = `
+                    <div class="font-bold text-lg mb-2">${title}</div>
+                    <div class="mb-4">${message}</div>
+                    <div class="flex justify-end gap-3">
+                        <button class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors" id="toast-cancel-btn">${cancelText}</button>
+                        <button class="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white rounded-lg transition-all" id="toast-confirm-btn">${confirmText}</button>
+                    </div>
+                `;
+                
+                // 创建 Toastify 实例
+                const toast = Toastify({
+                    node: toastContent,
+                    duration: -1,
+                    gravity: "top",
+                    position: "center",
+                    className: `glass-card`,
+                    stopOnFocus: true,
+                    onClick: function() {}
+                });
+                
+                // 显示 Toast
+                const toastElement = toast.showToast();
+                
+                // 添加按钮事件
+                setTimeout(() => {
+                    const confirmBtn = document.getElementById('toast-confirm-btn');
+                    const cancelBtn = document.getElementById('toast-cancel-btn');
+                    
+                    if (confirmBtn) {
+                        confirmBtn.onclick = function() {
+                            if (onConfirm) onConfirm();
+                            toast.hideToast();
+                        };
+                    }
+                    
+                    if (cancelBtn) {
+                        cancelBtn.onclick = function() {
+                            if (onCancel) onCancel();
+                            toast.hideToast();
+                        };
+                    }
+                }, 100);
+                
+                return toast;
+            }
+        });
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                const form = document.getElementById('feedbackForm');
+                if (form) form.dispatchEvent(new Event('submit'));
+            }
+            
+            if (e.key === 'Escape') {
+                const resetBtn = document.getElementById('resetBtn');
+                if (resetBtn) resetBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

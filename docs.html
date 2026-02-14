@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>官方文档 | BlueCreeper Minecraft Launcher</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- 自定义样式 -->
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glow-button {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .glow-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .notification {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+       /* 修改现有的.docs-sidebar样式 */
+        .docs-sidebar {
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding-right: 12px; /* 给滚动条留出空间 */
+            margin-right: -12px; /* 补偿padding，保持布局 */
+        }
+
+        /* 侧边栏滚动时的美化效果 */
+        .docs-sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 12px;
+            height: 100%;
+            background: linear-gradient(to right, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.1) 50%,
+                transparent 100%);
+            pointer-events: none;
+            border-radius: 0 20px 20px 0;
+        }
+
+        /* 暗黑模式下的侧边栏美化 */
+        @media (prefers-color-scheme: dark) {
+            .docs-sidebar::before {
+                background: linear-gradient(to right, 
+                    transparent 0%, 
+                    rgba(30, 41, 59, 0.5) 50%,
+                    transparent 100%);
+            }
+        }
+
+        .docs-content {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* 代码块样式 */
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        /* 文档导航链接 */
+        .doc-nav-link {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            border-radius: 10px;
+            color: #4b5563;
+            transition: all 0.3s ease;
+        }
+
+        .doc-nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .doc-nav-link.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .glass-card {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .docs-sidebar {
+                position: static;
+                height: auto;
+                margin-bottom: 20px;
+            }
+        }
+
+        /* 夜间模式支持 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            }
+            
+            .glass-card {
+                background: rgba(30, 41, 59, 0.7);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            .stat-card {
+                background: rgba(15, 23, 42, 0.8);
+                color: #e2e8f0;
+            }
+            
+            .docs-content {
+                background: rgba(15, 23, 42, 0.8);
+                color: #e2e8f0;
+            }
+        }
+        /* 现代化的滚动条样式 */
+        .docs-sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .docs-sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .docs-sidebar::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .docs-sidebar::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Firefox滚动条样式 */
+        .docs-sidebar {
+            scrollbar-width: thin;
+            scrollbar-color: #667eea rgba(255, 255, 255, 0.1);
+        }
+
+        /* 文档内容区的滚动条 */
+        .docs-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .docs-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+
+        .docs-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+        }
+
+        /* 代码块的滚动条 */
+        .code-block::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .code-block::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .code-block::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+        }
+
+        /* 暗黑模式下的滚动条 */
+        @media (prefers-color-scheme: dark) {
+            .docs-sidebar::-webkit-scrollbar-track {
+                background: rgba(30, 41, 59, 0.5);
+            }
+            
+            .docs-sidebar::-webkit-scrollbar-thumb {
+                background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            }
+            
+            .docs-content::-webkit-scrollbar-track {
+                background: rgba(15, 23, 42, 0.5);
+            }
+            
+            .docs-content::-webkit-scrollbar-thumb {
+                background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+                border: 2px solid rgba(15, 23, 42, 0.9);
+            }
+            
+            .code-block::-webkit-scrollbar-track {
+                background: rgba(255, 255, 255, 0.05);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+    <!-- 导航栏 -->
+    <nav class="glass-card mx-4 md:mx-8 lg:mx-16 mt-4 p-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                    <img src="BCMCL.png" alt="BCMCL 图标" class="w-6 h-6">
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold gradient-text">BCMCL 文档中心</h1>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">下一代Minecraft启动器文档</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="index.html" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-home mr-1"></i>
+                    <span class="hidden md:inline">首页</span>
+                </a>
+                <a href="#getting-started" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-play-circle mr-1"></i>
+                    <span class="hidden md:inline">快速开始</span>
+                </a>
+                <a href="#api" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-code mr-1"></i>
+                    <span class="hidden md:inline">API参考</span>
+                </a>
+                <a href="#faq" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-question-circle mr-1"></i>
+                    <span class="hidden md:inline">常见问题</span>
+                </a>
+                <a href="feedback.html" target="_blank" class="text-gray-600 hover:text-purple-600 transition-colors flex items-center">
+                    <i class="fas fa-comment-dots mr-1"></i>
+                    <span class="hidden md:inline">反馈</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8 max-w-7xl">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- 侧边栏 -->
+            <div class="lg:col-span-1">
+                <div class="glass-card p-6 docs-sidebar">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
+                        <i class="fas fa-book-open mr-2"></i>
+                        文档目录
+                    </h3>
+                    
+                    <div class="space-y-2">
+                        <a href="#getting-started" class="doc-nav-link">
+                            <i class="fas fa-rocket mr-2"></i>
+                            快速开始
+                        </a>
+                        <a href="#installation" class="doc-nav-link">
+                            <i class="fas fa-download mr-2"></i>
+                            安装指南
+                        </a>
+                        <a href="#basic-usage" class="doc-nav-link">
+                            <i class="fas fa-play mr-2"></i>
+                            基本使用
+                        </a>
+                        <a href="#advanced-features" class="doc-nav-link">
+                            <i class="fas fa-cogs mr-2"></i>
+                            高级功能
+                        </a>
+                        <a href="#api" class="doc-nav-link">
+                            <i class="fas fa-code mr-2"></i>
+                            API参考
+                        </a>
+                        <a href="#configuration" class="doc-nav-link">
+                            <i class="fas fa-sliders-h mr-2"></i>
+                            配置说明
+                        </a>
+                        <a href="#troubleshooting" class="doc-nav-link">
+                            <i class="fas fa-wrench mr-2"></i>
+                            故障排除
+                        </a>
+                        <a href="#faq" class="doc-nav-link">
+                            <i class="fas fa-question-circle mr-2"></i>
+                            常见问题
+                        </a>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <h4 class="text-sm font-semibold mb-3 text-gray-600 dark:text-gray-400">相关链接</h4>
+                        <div class="space-y-2">
+                            <a href="index.html" class="flex items-center text-sm text-gray-600 hover:text-purple-600 dark:text-gray-400 dark:hover:text-white transition-colors">
+                                <i class="fas fa-home mr-2"></i>
+                                返回主页
+                            </a>
+                            <a href="feedback.html" target="_blank" class="flex items-center text-sm text-gray-600 hover:text-purple-600 dark:text-gray-400 dark:hover:text-white transition-colors">
+                                <i class="fas fa-comment-dots mr-2"></i>
+                                提交反馈
+                            </a>
+                            <a href="support.html" class="flex items-center text-sm text-gray-600 hover:text-purple-600 dark:text-gray-400 dark:hover:text-white transition-colors">
+                                <i class="fas fa-heart mr-2"></i>
+                                支持我们
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 文档内容区 -->
+            <div class="lg:col-span-3">
+                <div class="docs-content p-6 md:p-8">
+                    <!-- 文档标题 -->
+                    <div class="mb-8">
+                        <h1 class="text-3xl font-bold mb-4 gradient-text">BlueCreeper Minecraft Launcher 官方文档</h1>
+                        <p class="text-gray-600 dark:text-gray-400">最新版本：v1.0.0 | 最后更新：2026-02-09</p>
+                    </div>
+
+                    <!-- 快速开始 -->
+                    <section id="getting-started" class="mb-12">
+                        <h2 class="text-2xl font-bold mb-6 flex items-center text-gray-800 dark:text-white">
+                            <i class="fas fa-rocket mr-3 text-blue-500"></i>
+                            快速开始
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <p class="text-gray-700 dark:text-gray-300">欢迎使用 BlueCreeper Minecraft Launcher (BCMCL)！这是一款现代化、功能全面的 Minecraft 启动器，致力于提供最好的游戏体验。</p>
+                            
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                                <h3 class="font-semibold text-blue-800 dark:text-blue-300 mb-2">
+                                    <i class="fas fa-lightbulb mr-2"></i>
+                                    快速指南
+                                </h3>
+                                <ol class="list-decimal list-inside space-y-2 text-gray-700 dark:text-gray-300">
+                                    <li>下载并安装 BCMCL 启动器</li>
+                                    <li>选择Java、游戏版本并下载</li>
+                                    <li>添加您的 Minecraft 账号（ Microsoft 正版/离线/皮肤站）</li>
+                                    <li>启动游戏并享受！</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 安装指南 -->
+                    <section id="installation" class="mb-12">
+                        <h2 class="text-2xl font-bold mb-6 flex items-center text-gray-800 dark:text-white">
+                            <i class="fas fa-download mr-3 text-green-500"></i>
+                            安装指南
+                        </h2>
+                        
+                        <div class="space-y-6">
+                            <div class="feature-card glass-card p-6">
+                                <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">Windows 安装</h3>
+                                <ol class="list-decimal list-inside space-y-2 text-gray-700 dark:text-gray-300">
+                                    <li>从下载页面获取 Windows 版本安装包</li>
+                                    <li>运行安装程序，根据向导提供的版本列表选择您所需的版本（注意：一次只可选一个版本）并安装</li>
+                                    <li>安装完成后，桌面会创建 BCMCL 快捷方式</li>
+                                    <li>双击快捷方式启动应用</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="feature-card glass-card p-6">
+                                <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">系统要求</h3>
+                                <ul class="list-disc list-inside space-y-1 text-gray-700 dark:text-gray-300">
+                                    <li><strong>操作系统：</strong>Windows 10 或更高版本</li>
+                                    <li><strong>内存：</strong>至少 2GB RAM（推荐 8GB 或更高）</li>
+                                    <li><strong>存储空间：</strong>至少 5GB 可用空间</li>
+                                    <li><strong>网络：</strong>稳定的互联网连接</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 基本使用 -->
+                    <section id="basic-usage" class="mb-12">
+                        <h2 class="text-2xl font-bold mb-6 flex items-center text-gray-800 dark:text-white">
+                            <i class="fas fa-play mr-3 text-purple-500"></i>
+                            基本使用
+                        </h2>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="feature-card glass-card p-6">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center mb-4">
+                                    <i class="fas fa-user text-blue-600 dark:text-blue-300"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold mb-2">账号管理</h3>
+                                <p class="text-gray-600 dark:text-gray-400">添加和管理您的 Minecraft 账号，支持多种登录方式（ Microsoft 正版/离线/皮肤站）。</p>
+                            </div>
+                            
+                            <div class="feature-card glass-card p-6">
+                                <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mb-4">
+                                    <i class="fas fa-gamepad text-green-600 dark:text-green-300"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold mb-2">游戏启动</h3>
+                                <p class="text-gray-600 dark:text-gray-400">一键选择游戏版本，自动补全 Java、下载所需文件并启动游戏。</p>
+                            </div>
+                            
+                            <div class="feature-card glass-card p-6">
+                                <div class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center mb-4">
+                                    <i class="fas fa-sliders-h text-purple-600 dark:text-purple-300"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold mb-2">性能优化</h3>
+                                <p class="text-gray-600 dark:text-gray-400">BCMCL 专属打造 AI ，智能分配内存，优化游戏性能，提供流畅体验。</p>
+                            </div>
+                            
+                            <div class="feature-card glass-card p-6">
+                                <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center mb-4">
+                                    <i class="fas fa-palette text-red-600 dark:text-red-300"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold mb-2">个性化设置</h3>
+                                <p class="text-gray-600 dark:text-gray-400">自定义界面主题、游戏设置和启动参数等，更多功能等你探索！</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 示例代码 -->
+                    <section id="in/outputsettings" class="mb-12">
+                        <h2 class="text-2xl font-bold mb-6 flex items-center text-gray-800 dark:text-white">
+                            <i class="fas fa-code mr-3 text-yellow-500"></i>
+                            设置导入/导出
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <p class="text-gray-700 dark:text-gray-300">BCMCL 提供游戏设置导入/导出功能，方便不同用户加载个性化设置（不是程序个性化设置）</p>
+                            
+                            <div class="code-block">
+                                <code>
+// 示例：BCMCL导出的一份配置<br>
+{<br>
+&nbsp;&nbsp;"version": "1.20.1",<br>
+&nbsp;&nbsp;"memory": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"min": "2G",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"max": "4G"<br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;"javaPath": "java",<br>
+&nbsp;&nbsp;"gameDir": "./minecraft",<br>
+&nbsp;&nbsp;"window": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"width": 1280,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"height": 720<br>
+&nbsp;&nbsp;}<br>
+}
+                                </code>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 常见问题 -->
+                    <section id="faq" class="mb-12">
+                        <h2 class="text-2xl font-bold mb-6 flex items-center text-gray-800 dark:text-white">
+                            <i class="fas fa-question-circle mr-3 text-red-500"></i>
+                            常见问题
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                                <h3 class="font-semibold text-gray-800 dark:text-white mb-2">Q: 启动器需要安装 Java 吗？</h3>
+                                <p class="text-gray-600 dark:text-gray-400">A: BCMCL 内置 Java 环境管理功能，可以自动下载和配置合适的 Java 版本，无需手动安装。</p>
+                            </div>
+                            
+                            <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                                <h3 class="font-semibold text-gray-800 dark:text-white mb-2">Q: 支持哪些 Minecraft 版本？</h3>
+                                <p class="text-gray-600 dark:text-gray-400">A: 支持从早期版本到最新的所有官方 Minecraft 版本，包括快照版和测试版，但请注意：快照版本列表会定期（一般 1 个月）更换</p>
+                            </div>
+                            
+                            <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                                <h3 class="font-semibold text-gray-800 dark:text-white mb-2">Q: BCMCL 支持哪些加载器；如何安装 Mod？</h3>
+                                <p class="text-gray-600 dark:text-gray-400">A: BCMCL 支持 Fabric、Forge 和 NeoForge 等主流 Mod 加载器及少数小众加载器； BCMCL 自身可以一键安装和管理 Mod。</p>
+                            </div>
+                            
+                            <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                                <h3 class="font-semibold text-gray-800 dark:text-white mb-2">Q: 启动器免费吗？</h3>
+                                <p class="text-gray-600 dark:text-gray-400">A: BCMCL 完全免费开源，您可以在 GitHub 上查看源代码并使用其中许可转借的代码。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 支持部分 -->
+                    <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">需要帮助？</h3>
+                                <p class="text-gray-600 dark:text-gray-400">如果您遇到问题或需要帮助，请通过以下方式联系我们</p>
+                            </div>
+                            <div class="flex space-x-4">
+                                <a href="feedback.html" target="_blank" class="glow-button text-white px-6 py-2 rounded-lg font-semibold flex items-center">
+                                    <i class="fas fa-comment-dots mr-2"></i>
+                                    提交反馈
+                                </a>
+                                <a href="support.html" class="border-2 border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white px-6 py-2 rounded-lg font-semibold transition-colors flex items-center">
+                                    <i class="fas fa-heart mr-2"></i>
+                                    支持我们
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-12 py-8 bg-gray-800/50 backdrop-blur-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <img src="BCMCL.png" alt="BCMCL 图标" class="w-6 h-6">
+                        <h4 class="text-md font-bold text-white">BlueCreeper Minecraft Launcher</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">下一代Minecraft启动器 - 官方文档</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="https://github.com/ShortYard941746/MFSDT-Update" target="_blank" 
+                       class="text-gray-400 hover:text-white transition-colors" title="GitHub">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="docs.html" class="text-gray-400 hover:text-white transition-colors" title="文档">
+                        <i class="fas fa-book text-xl"></i>
+                    </a>
+                    <a href="support.html" class="text-gray-400 hover:text-white transition-colors" title="支持">
+                        <i class="fas fa-heart text-xl"></i>
+                    </a>
+                    <a href="feedback.html" target="_blank" class="text-gray-400 hover:text-white transition-colors" title="反馈">
+                        <i class="fas fa-comment-dots text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="pt-6 border-t border-gray-700">
+                <p class="text-center text-gray-400 text-sm">
+                    © 2026 ShortYard941746 Technologies. All Rights Reserved.
+                    <span class="block mt-1">网页版权归ShortYard941746所有</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 侧边栏导航高亮
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.doc-nav-link');
+            
+            // 添加平滑滚动
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        // 移除所有active类
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        
+                        // 添加当前active类
+                        this.classList.add('active');
+                        
+                        // 平滑滚动到目标
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 100,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 滚动时更新高亮
+            function updateNavHighlight() {
+                const scrollY = window.pageYOffset;
+                
+                sections.forEach(section => {
+                    const sectionHeight = section.offsetHeight;
+                    const sectionTop = section.offsetTop - 150;
+                    const sectionId = section.getAttribute('id');
+                    
+                    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${sectionId}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }
+            
+            // 监听滚动事件
+            window.addEventListener('scroll', updateNavHighlight);
+            
+            // 初始化高亮
+            updateNavHighlight();
+            
+            // 代码块复制功能
+            const codeBlocks = document.querySelectorAll('.code-block');
+            codeBlocks.forEach(block => {
+                block.addEventListener('click', function() {
+                    const text = this.textContent;
+                    navigator.clipboard.writeText(text).then(() => {
+                        // 显示复制成功的提示
+                        const notification = document.createElement('div');
+                        notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 notification';
+                        notification.textContent = '代码已复制到剪贴板';
+                        document.body.appendChild(notification);
+                        
+                        setTimeout(() => {
+                            notification.remove();
+                        }, 2000);
+                    });
+                });
+                
+                // 添加复制提示
+                block.style.cursor = 'pointer';
+                block.title = '点击复制代码';
+            });
+            
+            // 响应式侧边栏控制
+            const sidebarToggle = document.createElement('button');
+            sidebarToggle.className = 'lg:hidden fixed bottom-4 right-4 w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg z-40 flex items-center justify-center';
+            sidebarToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            sidebarToggle.title = '显示/隐藏目录';
+            document.body.appendChild(sidebarToggle);
+            
+            const sidebar = document.querySelector('.docs-sidebar');
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('hidden');
+            });
+            
+            // 在移动端默认隐藏侧边栏
+            if (window.innerWidth < 1024) {
+                sidebar.classList.add('hidden');
+            }
+            
+            // 监听窗口大小变化
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 1024) {
+                    sidebar.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

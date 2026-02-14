@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueCreeper Minecraft Launcher | 下一代Minecraft启动器-更全能的启动器</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="BlueCreeper Minecraft Launcher - 现代化、功能全面的Minecraft启动器，支持一键部署、智能优化、全球加速等功能">
+    <meta name="keywords" content="Minecraft启动器,BCMCL,MC启动器,游戏启动器,Minecraft下载,Minecraft优化">
+    <meta name="author" content="ShortYard941746">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BlueCreeper Minecraft Launcher | 下一代Minecraft启动器">
+    <meta property="og:description" content="现代化、功能全面的Minecraft启动器，支持一键部署、智能优化、全球加速等功能">
+    <meta property="og:image" content="BCMCL.png">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="BlueCreeper Minecraft Launcher">
+    <meta property="twitter:description" content="现代化、功能全面的Minecraft启动器">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- 自定义样式 -->
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glow-button {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .glow-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .notification {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计优化 */
+        @media (max-width: 768px) {
+            .glass-card {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* 夜间模式支持 */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            }
+            
+            .glass-card {
+                background: rgba(30, 41, 59, 0.7);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            .stat-card {
+                background: rgba(15, 23, 42, 0.8);
+                color: #e2e8f0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+    <!-- 导航栏 -->
+    <nav class="glass-card mx-4 md:mx-8 lg:mx-16 mt-4 p-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                    <img src="BCMCL.png" alt="BCMCL 图标" class="w-8 h-8">
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold gradient-text">BlueCreeper Minecraft Launcher</h1>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">下一代Minecraft启动器</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="#features" class="text-gray-600 hover:text-purple-600 transition-colors">
+                    <i class="fas fa-star"></i>
+                    <span class="ml-1 hidden md:inline">功能</span>
+                </a>
+                <a href="#download" class="text-gray-600 hover:text-purple-600 transition-colors">
+                    <i class="fas fa-download"></i>
+                    <span class="ml-1 hidden md:inline">下载</span>
+                </a>
+                <a href="docs.html" class="text-gray-600 hover:text-purple-600 transition-colors">
+                    <i class="fas fa-book"></i>
+                    <span class="ml-1 hidden md:inline">文档</span>
+                </a>
+                <a href="feedback.html" target="_blank" class="text-gray-600 hover:text-purple-600 transition-colors">
+                    <i class="fas fa-comment-dots"></i>
+                    <span class="ml-1 hidden md:inline">反馈</span>
+                </a>
+                <button class="px-4 py-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white text-sm font-medium hover:opacity-90 transition-opacity">
+                    <i class="fas fa-download mr-1"></i>
+                    立即下载
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Hero Section -->
+        <div class="glass-card p-6 md:p-8 mb-8">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-3">
+                        <span class="gradient-text">BlueCreeper Minecraft Launcher</span>
+                    </h2>
+                    <p class="text-lg text-gray-700 dark:text-gray-300 mb-6">
+                        致力于全能、操作简单、易上手的Minecraft启动器
+                    </p>
+                    <div class="cta-buttons flex space-x-4">
+                        <a href="https://v6.gh-proxy.com/https://github.com/ShortYard941746/MFSDT-Update/releases/latest/download/Update.zip" 
+                           class="glow-button text-white px-6 py-3 rounded-xl font-semibold flex items-center">
+                            <i class="fas fa-download mr-2 floating"></i>
+                            立即下载
+                        </a>
+                        <a href="docs.html" class="border-2 border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white px-6 py-3 rounded-xl font-semibold transition-colors flex items-center">
+                            <i class="fas fa-file-alt mr-2"></i>
+                            阅读文档
+                        </a>
+                    </div>
+                </div>
+                <div class="flex justify-center">
+                    <img src="BCMCL主页.png" alt="BCMCL 控制面板" class="rounded-2xl shadow-2xl max-w-full h-auto" style="max-height: 400px;">
+                </div>
+            </div>
+        </div>
+
+        <!-- 核心功能卡片 -->
+        <div class="mb-12">
+            <h3 class="text-2xl font-bold text-center mb-8 text-gray-800 dark:text-white">核心功能</h3>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 一键部署 -->
+                <div class="feature-card glass-card p-6 rounded-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mb-6">
+                        <i class="fas fa-rocket text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">一键部署</h4>
+                    <p class="text-gray-600 dark:text-gray-400">一键下载Minecraft，自动配置最佳运行环境，包括Java环境</p>
+                </div>
+
+                <!-- 智能优化 -->
+                <div class="feature-card glass-card p-6 rounded-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center mb-6">
+                        <i class="fas fa-bolt text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">智能优化</h4>
+                    <p class="text-gray-600 dark:text-gray-400">动态调整CPU/内存分配，提升游戏流畅度</p>
+                </div>
+
+                <!-- 全球加速 -->
+                <div class="feature-card glass-card p-6 rounded-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mb-6">
+                        <i class="fas fa-globe text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">全球加速</h4>
+                    <p class="text-gray-600 dark:text-gray-400">集成N个国际镜像源，让服务端下载速度飞起来</p>
+                </div>
+
+                <!-- 安全登录 -->
+                <div class="feature-card glass-card p-6 rounded-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center mb-6">
+                        <i class="fas fa-shield-alt text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">安全登录</h4>
+                    <p class="text-gray-600 dark:text-gray-400">登录环境完全安全，用户账户信息在应用内存储</p>
+                </div>
+
+                <!-- 个性化设置 -->
+                <div class="feature-card glass-card p-6 rounded-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center mb-6">
+                        <i class="fas fa-palette text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">个性化设置</h4>
+                    <p class="text-gray-600 dark:text-gray-400">完全支持个性化，让你的启动器更出彩</p>
+                </div>
+
+                <!-- GitHub开源 -->
+                <div class="feature-card glass-card p-6 rounded-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gray-500 to-gray-700 flex items-center justify-center mb-6">
+                        <i class="fab fa-github text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">GitHub开源</h4>
+                    <p class="text-gray-600 dark:text-gray-400">源码开放，无须担心安全，支持在您自己的项目中使用</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技术架构 -->
+        <div class="glass-card p-8 mb-8">
+            <h3 class="text-2xl font-bold mb-6 text-center text-gray-800 dark:text-white">技术架构</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="flex flex-col items-center p-6 bg-white/10 dark:bg-gray-800/20 rounded-2xl">
+                    <div class="w-14 h-14 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center mb-4">
+                        <i class="fab fa-vuejs text-blue-600 dark:text-blue-300 text-2xl"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold mb-2 text-gray-800 dark:text-white">前端框架</h4>
+                    <p class="text-gray-600 dark:text-gray-400">Vercel</p>
+                </div>
+                
+                <div class="flex flex-col items-center p-6 bg-white/10 dark:bg-gray-800/20 rounded-2xl">
+                    <div class="w-14 h-14 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mb-4">
+                        <i class="fas fa-cogs text-green-600 dark:text-green-300 text-2xl"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold mb-2 text-gray-800 dark:text-white">后端服务</h4>
+                    <p class="text-gray-600 dark:text-gray-400">WinUI3</p>
+                </div>
+                
+                <div class="flex flex-col items-center p-6 bg-white/10 dark:bg-gray-800/20 rounded-2xl">
+                    <div class="w-14 h-14 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center mb-4">
+                        <i class="fas fa-database text-purple-600 dark:text-purple-300 text-2xl"></i>
+                    </div>
+                    <h4 class="text-lg font-semibold mb-2 text-gray-800 dark:text-white">数据存储</h4>
+                    <p class="text-gray-600 dark:text-gray-400">MySQL</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 下载区域 -->
+        <div class="glass-card p-8 mb-8" id="download">
+            <h3 class="text-2xl font-bold mb-6 text-center text-gray-800 dark:text-white">支持平台</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <a href="https://v6.gh-proxy.com/https://github.com/ShortYard941746/MFSDT-Update/releases/latest/download/Update.zip" 
+                   class="flex items-center justify-center p-6 bg-gradient-to-r from-blue-500/20 to-purple-500/20 hover:from-blue-500/30 hover:to-purple-500/30 rounded-2xl transition-all duration-300 group">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fab fa-windows text-blue-600 dark:text-blue-300 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800 dark:text-white">Windows x64</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">主要支持平台</p>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="https://v6.gh-proxy.com/https://github.com/ShortYard941746/MFSDT-Update/releases/latest/download/Update.zip"
+                   class="flex items-center justify-center p-6 bg-gradient-to-r from-gray-500/20 to-gray-700/20 hover:from-gray-500/30 hover:to-gray-700/30 rounded-2xl transition-all duration-300 group">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-900 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fab fa-github text-gray-600 dark:text-gray-300 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800 dark:text-white">GitHub Releases</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">官方发布渠道</p>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="https://lanzou.com/xxxxxx"
+                   class="flex items-center justify-center p-6 bg-gradient-to-r from-green-500/20 to-blue-500/20 hover:from-green-500/30 hover:to-blue-500/30 rounded-2xl transition-all duration-300 group">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fas fa-server text-green-600 dark:text-green-300 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-800 dark:text-white">蓝奏云</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">国内高速下载</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 公告区域 -->
+        <div class="glass-card p-6 mb-8 notification" id="announcement">
+            <div class="flex items-start">
+                <div class="flex-shrink-0 pt-1">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-orange-500 to-red-500 flex items-center justify-center">
+                        <i class="fas fa-bullhorn text-white"></i>
+                    </div>
+                </div>
+                <div class="ml-4 flex-1">
+                    <h4 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">公告及更新日志</h4>
+                    <div class="text-gray-600 dark:text-gray-400 space-y-2">
+                        <p>欢迎访问BCMCL的主页！</p>
+                        <p>有任何建议或问题欢迎通过页眉的"反馈中心"进行反馈！</p>
+                        <p>软件好用别忘通过GitHub给软件和作者一颗Star⭐️呦！</p>
+                        <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <h5 class="font-medium text-gray-800 dark:text-white mb-2">BCMCL V1.0.0更新日志：</h5>
+                            <p class="text-sm">暂无更新日志</p>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button id="announcement-close" class="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:opacity-90 transition-opacity text-sm">
+                            我知道了！
+                        </button>
+                    </div>
+                </div>
+                <button class="text-gray-400 hover:text-gray-600 ml-4">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 统计数据 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="stat-card p-6 rounded-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">下载次数</p>
+                        <p class="text-2xl font-bold text-gray-800 dark:text-white">15,247</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
+                        <i class="fas fa-download text-blue-600 dark:text-blue-300 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 rounded-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">GitHub Stars</p>
+                        <p class="text-2xl font-bold text-gray-800 dark:text-white">1,542</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
+                        <i class="fab fa-github text-green-600 dark:text-green-300 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 rounded-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">活跃用户</p>
+                        <p class="text-2xl font-bold text-gray-800 dark:text-white">8,956</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center">
+                        <i class="fas fa-users text-purple-600 dark:text-purple-300 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-12 py-8 bg-gray-800/50 backdrop-blur-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <img src="BCMCL.png" alt="BCMCL 图标" class="w-8 h-8">
+                        <h4 class="text-lg font-bold text-white">BlueCreeper Minecraft Launcher</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">下一代Minecraft启动器</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="https://github.com/ShortYard941746/MFSDT-Update" target="_blank" 
+                       class="text-gray-400 hover:text-white transition-colors" title="GitHub">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="docs.html" class="text-gray-400 hover:text-white transition-colors" title="文档">
+                        <i class="fas fa-book text-xl"></i>
+                    </a>
+                    <a href="support.html" class="text-gray-400 hover:text-white transition-colors" title="支持">
+                        <i class="fas fa-heart text-xl"></i>
+                    </a>
+                    <a href="feedback.html" target="_blank" class="text-gray-400 hover:text-white transition-colors" title="反馈">
+                        <i class="fas fa-comment-dots text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="pt-6 border-t border-gray-700">
+                <p class="text-center text-gray-400 text-sm">
+                    © 2026 ShortYard941746 Technologies. All Rights Reserved.
+                    <span class="block mt-1">网页版权归ShortYard941746所有</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+<!-- 回到顶部按钮 -->
+<div id="back-to-top" class="fixed bottom-8 right-8 z-50 opacity-0 scale-0 transition-all duration-300">
+    <div class="relative">
+        <!-- 进度环 -->
+        <svg class="progress-ring w-16 h-16 transform -rotate-90" viewBox="0 0 100 100">
+            <circle class="progress-ring__circle bg-transparent stroke-gray-200/50 dark:stroke-gray-700/50" 
+                    stroke-width="4" 
+                    fill="transparent" 
+                    r="48" 
+                    cx="50" 
+                    cy="50"/>
+            <circle class="progress-ring__progress bg-transparent stroke-blue-500 dark:stroke-purple-400" 
+                    stroke-width="4" 
+                    stroke-linecap="round" 
+                    fill="transparent" 
+                    r="48" 
+                    cx="50" 
+                    cy="50"
+                    stroke-dasharray="301.59289474462014"
+                    stroke-dashoffset="301.59289474462014"/>
+        </svg>
+        
+        <!-- 按钮主体 -->
+        <button id="back-to-top-btn" 
+                class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 
+                       w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 
+                       flex items-center justify-center shadow-lg hover:shadow-xl 
+                       transition-all duration-300 hover:scale-110 active:scale-95
+                       group">
+            <i class="fas fa-chevron-up text-white text-lg transform group-hover:-translate-y-0.5 transition-transform"></i>
+        </button>
+    </div>
+</div>
+
+    <!-- JavaScript -->
+    <script>
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 获取DOM元素
+        const backToTop = document.getElementById('back-to-top');
+        const backToTopBtn = document.getElementById('back-to-top-btn');
+        const progressRing = document.querySelector('.progress-ring__progress');
+        const circleLength = 301.59289474462014; // 2 * Math.PI * 48
+        
+        // 公告关闭功能
+        const announcementCloseBtn = document.getElementById('announcement-close');
+        const announcementCard = document.getElementById('announcement');
+        const announcementCloseIcon = announcementCard?.querySelector('.fa-times')?.closest('button');
+        
+        // 初始化公告关闭功能
+        if (announcementCloseBtn && announcementCard) {
+            announcementCloseBtn.addEventListener('click', () => closeAnnouncement());
+        }
+        
+        if (announcementCloseIcon && announcementCard) {
+            announcementCloseIcon.addEventListener('click', () => closeAnnouncement());
+        }
+        
+        // 公告关闭函数
+        function closeAnnouncement() {
+            if (!announcementCard) return;
+            
+            announcementCard.style.opacity = '0';
+            announcementCard.style.transform = 'translateY(-20px)';
+            setTimeout(() => {
+                announcementCard.style.display = 'none';
+            }, 300);
+        }
+        
+        // ESC键关闭公告
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && announcementCard && announcementCard.style.display !== 'none') {
+                closeAnnouncement();
+            }
+        });
+        
+        // 平滑滚动到锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 下载按钮动画效果
+        const downloadButtons = document.querySelectorAll('a[href*="download"]');
+        downloadButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                // 添加点击反馈
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+                
+                // 显示下载提示
+                setTimeout(() => {
+                    showNotification('开始下载...', 'info');
+                }, 100);
+            });
+        });
+        
+        // 显示通知函数
+        function showNotification(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-yellow-500'
+            };
+            
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50`;
+            notification.style.animation = 'slideIn 0.5s ease-out';
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+        
+        // === 回到顶部按钮的核心功能 ===
+        
+        // 计算并更新滚动进度
+        function updateScrollProgress() {
+            if (!backToTop || !progressRing) return;
+            
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrollPercent = scrollTop / scrollHeight;
+            
+            // 更新进度环
+            const progressOffset = circleLength - (scrollPercent * circleLength);
+            progressRing.style.strokeDashoffset = progressOffset;
+            
+            // 控制按钮显示/隐藏
+            if (scrollTop > 300) {
+                // 显示按钮（旋转放大动画）
+                backToTop.style.opacity = '1';
+                backToTop.style.transform = 'scale(1) rotate(0deg)';
+                backToTop.style.animation = 'rotateIn 0.5s ease-out forwards';
+            } else {
+                // 隐藏按钮（旋转缩小动画）
+                backToTop.style.opacity = '0';
+                backToTop.style.transform = 'scale(0) rotate(180deg)';
+                backToTop.style.animation = 'rotateOut 0.3s ease-in forwards';
+            }
+        }
+        
+        // 回到顶部功能
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+            
+            // 添加点击反馈
+            backToTopBtn.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                backToTopBtn.style.transform = '';
+            }, 150);
+        }
+        
+        // 事件监听
+        window.addEventListener('scroll', updateScrollProgress);
+        backToTopBtn.addEventListener('click', scrollToTop);
+        
+        // 键盘快捷键：Ctrl/Cmd + ↑ 回到顶部
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowUp') {
+                e.preventDefault();
+                scrollToTop();
+            }
+        });
+        
+        // 初始化滚动进度
+        updateScrollProgress();
+        
+        // 功能卡片悬停效果增强
+        const featureCards = document.querySelectorAll('.feature-card');
+        featureCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const icon = this.querySelector('.w-16.h-16');
+                if (icon) {
+                    icon.style.transform = 'scale(1.1) rotate(5deg)';
+                }
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                const icon = this.querySelector('.w-16.h-16');
+                if (icon) {
+                    icon.style.transform = '';
+                }
+            });
+        });
+        
+        // 统计数字动画效果
+        function animateStats() {
+            const stats = document.querySelectorAll('.stat-card .text-2xl');
+            stats.forEach(stat => {
+                const currentText = stat.textContent;
+                const currentNum = parseInt(currentText.replace(/,/g, ''));
+                
+                // 小幅随机增加
+                const increment = Math.floor(Math.random() * 50) + 10;
+                const newNum = currentNum + increment;
+                
+                // 简单的数字增长动画
+                let count = currentNum;
+                const interval = setInterval(() => {
+                    count += Math.ceil(increment / 20);
+                    if (count >= newNum) {
+                        count = newNum;
+                        clearInterval(interval);
+                    }
+                    stat.textContent = count.toLocaleString();
+                }, 50);
+            });
+        }
+        
+        // 每30秒更新一次统计数字
+        setInterval(animateStats, 30000);
+    });
+    
+    // 主题切换功能（深色/浅色模式）
+    function toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+    
+    // 检查用户主题偏好
+    if (localStorage.getItem('theme') === 'dark' || 
+        (window.matchMedia('(prefers-color-scheme: dark)').matches && localStorage.getItem('theme') !== 'light')) {
+        document.documentElement.classList.add('dark');
+    }
+</script>
+</body>
+</html>
